@@ -35,9 +35,10 @@ Privacy-protected medication mining, adherence analytics, 6-stage Data Trust Pip
    node --env-file=.env.local scripts/smoke.mjs admin@remed.ph "StrongPassword123!"
    ```
 
-## Remote Operations & CI/CD
+## Architecture & Remote Operations
 
-See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`, `deploy-vercel.yml`), required secrets, and production environment setup.
+- See [`docs/architecture.md`](docs/architecture.md) for the high-level system architecture, component breakdown, and database schemas.
+- See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`, `deploy-vercel.yml`), required secrets, and production environment setup.
 
 ## Live Demo Script
 
