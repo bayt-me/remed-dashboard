@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# REMED Dashboard
 
-## Getting Started
+Privacy-protected medication mining, adherence analytics, 6-stage Data Trust Pipeline, and institutional partner portal for **REMED** (B2B/B2G partners and REMED administrators).
 
-First, run the development server:
+## Features
+- **Strict Medication Focus:** Utilization, dosage forms, monthly prescriptions, adherence rates, and missed-dose heatmaps — no disease/condition cohorts.
+- **Privacy & k-Anonymity (`k >= 5`):** Enforced across every analytics and export RPC for all roles (including `ADMIN`), with suppressed group counts surfaced in the UI.
+- **6-Stage Data Trust Pipeline:** Collect → De-identify (SHA-256) → Verify (PH FDA catalog) → Validate → Score (0–100) → Protect (`k >= 5`).
+- **Invite-Only Onboarding:** Admins generate copyable 7-day one-time `/signup?token=...` links; regular mobile app users cannot access the dashboard.
+- **Audited Data Requests:** Partners submit custom aggregated export requests (`PENDING` → `APPROVED`/`REJECTED` → `FULFILLED`) and download `CSV` or `XLSX` files.
+- **Subscriptions & Contracts (Read-Only):** Mobile `FREE`/`PRO` metrics (excluding dashboard accounts), estimated MRR, and B2B/B2G contract totals.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Local Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Environment variables:**
+   Copy `.env.example` to `.env.local` and fill in your shared REMED Supabase project keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+3. **Preview immediately in Fixtures Mode (no SQL required):**
+   ```bash
+   DATA_MODE=fixtures DEMO_ROLE=admin npm run dev
+   # or partner view:
+   DATA_MODE=fixtures DEMO_ROLE=client npm run dev
+   ```
+4. **Apply Supabase SQL (Live Mode):**
+   Follow [`supabase/README.md`](supabase/README.md) to paste `001`–`004` into the Supabase SQL Editor.
+5. **Bootstrap the first admin user:**
+   ```bash
+   node --env-file=.env.local scripts/bootstrap-admin.mjs admin@remed.ph "StrongPassword123!" "REMED Admin"
+   ```
+6. **Run the live smoke test:**
+   ```bash
+   node --env-file=.env.local scripts/smoke.mjs admin@remed.ph "StrongPassword123!"
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Remote Operations & CI/CD
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`, `deploy-vercel.yml`), required secrets, and production environment setup.
 
-## Learn More
+## Live Demo Script
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Sign in as Admin** at `/login` → inspect KPIs and charts on `/admin`.
+2. **Explore Medication Mining** (`/admin/mining`) → filter by region/medicine, point out the Data Trust Score badge and `k >= 5` privacy suppression notice.
+3. **Run Data Trust Pipeline** (`/admin/pipeline`) → click **Run pipeline** to execute `analytics.refresh_from_app()` live and inspect the 6-stage funnel and validation findings.
+4. **Invite a Partner** (`/admin/users`) → click **Create Invite**, choose `CLIENT` + organization, and copy the `/signup?token=...` link.
+5. **Onboard Partner** → open the link in an Incognito window, complete signup, and land on `/client`.
+6. **Request Aggregated Data** (`/client/request`) → select medicines, metrics, grouping, purpose, and CSV/XLSX format → submit.
+7. **Approve & Download** → back in Admin (`/admin/requests`), inspect the request and click **Approve**; in Partner (`/client/requests`), click **Download** to receive the `k >= 5` aggregated file and watch status transition to `Fulfilled`.
+8. **Show Read-Only Business Views** → `/admin/subscriptions` and `/admin/contracts`.
