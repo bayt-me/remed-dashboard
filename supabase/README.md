@@ -19,6 +19,4 @@ When transitioning off the demo dataset, run:
 
 - `supabase/cleanup_demo.sql` — deletes all `is_demo = TRUE` rows and refreshes analytics strictly from real synced mobile records.
 
-## Remote Execution via GitHub Actions
-
-Alternatively, trigger the **DB Migrate** workflow (`.github/workflows/db-migrate.yml`) from GitHub Actions — see `docs/OPERATIONS.md`.
+> **Note:** `supabase/migrations/` is intentionally gitignored; apply the four migration files manually via the Supabase SQL Editor.
