@@ -38,6 +38,7 @@ Privacy-protected medication mining, adherence analytics, 6-stage Data Trust Pip
 ## Architecture & Remote Operations
 
 - See [`docs/architecture.md`](docs/architecture.md) for the high-level system architecture, component breakdown, and database schemas.
+- See [`docs/cloud-reflection.md`](docs/cloud-reflection.md) for the Cloud & PaaS reflection (Render vs. IaaS VMs and the Shared Responsibility Model).
 - See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`), Render deployment (`render.yaml`), required secrets, and production environment setup.
 
 ## Live Demo Script
