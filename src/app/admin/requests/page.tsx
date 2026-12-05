@@ -1,9 +1,11 @@
+import { requireRole } from "@/lib/auth";
 import { fetchAdminRequests } from "@/lib/data";
 import { AdminRequestsClient } from "./requests-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminRequestsPage() {
+  await requireRole("ADMIN");
   const requests = await fetchAdminRequests();
 
   return (

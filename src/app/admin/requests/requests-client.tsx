@@ -262,56 +262,61 @@ export function AdminRequestsClient({
                 </div>
               </div>
 
-              <DialogFooter className="gap-2 sm:justify-between">
-                {(selected.status === "APPROVED" ||
-                  selected.status === "FULFILLED") && (
-                  <Button
-                    render={
-                      <a
-                        href={`/api/requests/${selected.id}/download`}
-                        download
-                      />
-                    }
-                    variant="outline"
-                    className="gap-1.5"
-                  >
-                    <Download className="h-4 w-4" />
-                    Download {selected.format}
-                  </Button>
-                )}
-
-                {selected.status === "PENDING" && (
-                  <div className="flex w-full justify-end gap-2">
+              {(selected.status === "PENDING" ||
+                selected.status === "APPROVED" ||
+                selected.status === "FULFILLED") && (
+                <DialogFooter className="gap-2 sm:justify-between">
+                  {(selected.status === "APPROVED" ||
+                    selected.status === "FULFILLED") && (
                     <Button
-                      type="button"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={`/api/requests/${selected.id}/download`}
+                          download
+                        />
+                      }
                       variant="outline"
-                      disabled={isPending}
-                      onClick={() => handleDecision("REJECTED")}
-                      className="gap-1.5 border-danger/40 text-danger hover:bg-danger-container hover:text-danger"
+                      className="gap-1.5"
                     >
-                      {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <X className="h-4 w-4" />
-                      )}
-                      Reject
+                      <Download className="h-4 w-4" />
+                      Download {selected.format}
                     </Button>
-                    <Button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => handleDecision("APPROVED")}
-                      className="gap-1.5 bg-primary text-primary-foreground"
-                    >
-                      {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Check className="h-4 w-4" />
-                      )}
-                      Approve
-                    </Button>
-                  </div>
-                )}
-              </DialogFooter>
+                  )}
+
+                  {selected.status === "PENDING" && (
+                    <div className="flex w-full justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isPending}
+                        onClick={() => handleDecision("REJECTED")}
+                        className="gap-1.5 border-danger/40 text-danger hover:bg-danger-container hover:text-danger"
+                      >
+                        {isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <X className="h-4 w-4" />
+                        )}
+                        Reject
+                      </Button>
+                      <Button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => handleDecision("APPROVED")}
+                        className="gap-1.5 bg-primary text-primary-foreground"
+                      >
+                        {isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Check className="h-4 w-4" />
+                        )}
+                        Approve
+                      </Button>
+                    </div>
+                  )}
+                </DialogFooter>
+              )}
             </>
           )}
         </DialogContent>
