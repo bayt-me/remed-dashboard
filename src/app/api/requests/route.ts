@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { rpcErrorResponse } from "@/lib/api-errors";
 import { getSessionUser } from "@/lib/auth";
 import {
   createDataRequestRpc,
-  DashboardRpcError,
   fetchAdminRequests,
   fetchMyRequests,
 } from "@/lib/data";
@@ -34,15 +34,12 @@ export async function GET(request: Request) {
       { status: 200 }
     );
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to fetch data requests.";
-    const status = err instanceof DashboardRpcError ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return rpcErrorResponse(err, "Failed to fetch data requests.");
   }
 }
 
 /**
- * Validates and creates a new aggregated data request in Supabase.
+ * Validates and creates a new aggregated data request (CLIENT role only).
  */
 export async function POST(request: Request) {
   let body: unknown;
@@ -58,6 +55,15 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  if (user.role !== "CLIENT") {
+    return NextResponse.json(
+      {
+        error: `Dashboard access denied: insufficient role (${user.role}). Only CLIENT accounts can submit data requests.`,
+      },
+      { status: 403 }
+    );
   }
 
   const parsed = CreateDataRequestInputSchema.safeParse(body);
@@ -82,9 +88,6 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to create data request.";
-    const status = err instanceof DashboardRpcError ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return rpcErrorResponse(err, "Failed to create data request.");
   }
 }
