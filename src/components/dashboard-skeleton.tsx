@@ -360,7 +360,16 @@ const ROUTE_SKELETON_MAP: Record<string, () => React.ReactElement> = {
   "/client/requests": ClientRequestsSkeleton,
 };
 
+function normalizeRoutePath(pathname: string): string {
+  const withoutQueryOrHash = pathname.split(/[?#]/)[0] ?? pathname;
+  if (withoutQueryOrHash.length > 1 && withoutQueryOrHash.endsWith("/")) {
+    return withoutQueryOrHash.slice(0, -1);
+  }
+  return withoutQueryOrHash;
+}
+
 export function RouteSkeleton({ pathname }: { pathname: string }) {
-  const Component = ROUTE_SKELETON_MAP[pathname] ?? OverviewSkeleton;
+  const normalized = normalizeRoutePath(pathname);
+  const Component = ROUTE_SKELETON_MAP[normalized] ?? OverviewSkeleton;
   return <Component />;
 }
