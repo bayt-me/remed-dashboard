@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import type { SessionUser } from "@/lib/data/schemas";
 import { signOutAction } from "@/lib/actions/auth";
-import { DashboardSkeleton } from "@/components/dashboard-skeleton";
+import { RouteSkeleton } from "@/components/dashboard-skeleton";
 import {
   Sidebar,
   SidebarContent,
@@ -326,7 +326,7 @@ export function AppShell({
 
         <main className="flex-1 px-6 py-6">
           <div className="mx-auto w-full max-w-7xl space-y-6">
-            {isNavigating ? <DashboardSkeleton /> : children}
+            {isNavigating ? <RouteSkeleton pathname={effectivePath} /> : children}
           </div>
         </main>
       </SidebarInset>
