@@ -17,7 +17,7 @@ Privacy-protected medication mining, adherence analytics, 6-stage Data Trust Pip
    npm install
    ```
 2. **Environment variables:**
-   Copy `.env.example` to `.env.local` and fill in your shared REMED Supabase project keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+   Copy `.env.example` to `.env.local` and fill in your shared REMED Supabase project keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`).
 3. **Preview immediately in Fixtures Mode (no SQL required):**
    ```bash
    DATA_MODE=fixtures DEMO_ROLE=admin npm run dev
@@ -38,7 +38,7 @@ Privacy-protected medication mining, adherence analytics, 6-stage Data Trust Pip
 ## Architecture & Remote Operations
 
 - See [`docs/architecture.md`](docs/architecture.md) for the high-level system architecture, component breakdown, and database schemas.
-- See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`, `deploy-vercel.yml`), required secrets, and production environment setup.
+- See [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for GitHub Actions workflows (`ci.yml`, `ops.yml`), Render deployment (`render.yaml`), required secrets, and production environment setup.
 
 ## Live Demo Script
 
