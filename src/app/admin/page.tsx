@@ -87,6 +87,7 @@ export default async function AdminOverviewPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <TrustScoreBadge score={data.avg_trust_score} />
           <Button
+            nativeButton={false}
             render={<Link href="/admin/mining" />}
             size="sm"
             className="gap-1.5"
@@ -139,6 +140,7 @@ export default async function AdminOverviewPage() {
             </CardDescription>
           </div>
           <Button
+            nativeButton={false}
             render={<Link href="/admin/requests" />}
             variant="outline"
             size="sm"
@@ -180,6 +182,7 @@ export default async function AdminOverviewPage() {
                     </p>
                   </div>
                   <Button
+                    nativeButton={false}
                     render={<Link href="/admin/requests" />}
                     variant="outline"
                     size="sm"
