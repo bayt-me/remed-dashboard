@@ -45,6 +45,8 @@ This document describes the high-level architecture, component boundaries, and i
                             └─────────────────────────────────────────────────────────┘
 ```
 
+> For the architectural rationale behind deploying Next.js on Render (PaaS) over self-managed VMs (IaaS) and the Shared Responsibility Model breakdown, see [`docs/cloud-reflection.md`](cloud-reflection.md).
+
 ---
 
 ## 2. Current Implementation Status of Each Component
