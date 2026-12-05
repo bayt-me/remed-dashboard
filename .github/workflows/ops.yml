@@ -9,16 +9,7 @@ on:
         type: choice
         options:
           - run-pipeline
-          - bootstrap-admin
           - smoke-test
-      admin_email:
-        description: Admin email (required for bootstrap-admin)
-        required: false
-        type: string
-      admin_name:
-        description: Admin full name (optional for bootstrap-admin)
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -38,14 +29,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Node.js
-        if: ${{ inputs.action == 'bootstrap-admin' || inputs.action == 'smoke-test' }}
+        if: ${{ inputs.action == 'smoke-test' }}
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
-        if: ${{ inputs.action == 'bootstrap-admin' || inputs.action == 'smoke-test' }}
+        if: ${{ inputs.action == 'smoke-test' }}
         run: npm ci
 
       - name: Run 6-stage Data Trust Pipeline
@@ -60,36 +51,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client
           PGOPTIONS='-c statement_timeout=0' psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "SELECT analytics.refresh_from_app();"
-          LATEST=$(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -t -A -c "SELECT jsonb_pretty(stage_counts) FROM analytics.pipeline_runs ORDER BY started_at DESC LIMIT 1;")
-          {
-            echo "### Data Trust Pipeline Run Completed"
-            echo ""
-            echo '```json'
-            echo "$LATEST"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Bootstrap Admin User
-        if: ${{ inputs.action == 'bootstrap-admin' }}
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ADMIN_EMAIL: ${{ inputs.admin_email }}
-          ADMIN_NAME: ${{ inputs.admin_name }}
-        run: |
-          if [ -z "$SUPABASE_URL" ]; then
-            echo "::error::Missing SUPABASE_URL secret. Configure it in GitHub -> Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::error::Missing SUPABASE_SERVICE_ROLE_KEY secret. Configure it in GitHub -> Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-          if [ -z "$ADMIN_EMAIL" ]; then
-            echo "::error::admin_email input is required for bootstrap-admin."
-            exit 1
-          fi
-          node scripts/bootstrap-admin.mjs
+          echo "### Data Trust Pipeline Run Completed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run Smoke Test
         if: ${{ inputs.action == 'smoke-test' }}
@@ -113,10 +75,4 @@ jobs:
           fi
           OUTPUT=$(node scripts/smoke.mjs)
           echo "$OUTPUT"
-          {
-            echo "### Smoke Test Passed"
-            echo ""
-            echo '```json'
-            echo "$OUTPUT"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "### Smoke Test Passed" >> "$GITHUB_STEP_SUMMARY"
