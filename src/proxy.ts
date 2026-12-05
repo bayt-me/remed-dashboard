@@ -44,6 +44,11 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  // API routes handle their own auth (cookie or Bearer token) and return JSON 401s.
+  if (pathname.startsWith("/api/")) {
+    return response;
+  }
+
   const isPublic = PUBLIC_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );

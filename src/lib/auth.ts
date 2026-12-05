@@ -5,6 +5,7 @@ import { fetchMe } from "@/lib/data";
 import type { Role, SessionUser } from "@/lib/data/schemas";
 import {
   createSupabaseServerClient,
+  getBearerToken,
   isFixturesMode,
 } from "@/lib/supabase/server";
 
@@ -14,9 +15,12 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 
   const supabase = await createSupabaseServerClient();
+  const bearerToken = await getBearerToken();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = bearerToken
+    ? await supabase.auth.getUser(bearerToken)
+    : await supabase.auth.getUser();
 
   if (!user) return null;
 
