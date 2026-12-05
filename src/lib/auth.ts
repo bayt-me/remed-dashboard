@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { fetchMe } from "@/lib/data";
 import type { Role, SessionUser } from "@/lib/data/schemas";
@@ -9,7 +10,7 @@ import {
   isFixturesMode,
 } from "@/lib/supabase/server";
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (isFixturesMode()) {
     return fetchMe();
   }
@@ -25,7 +26,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!user) return null;
 
   return fetchMe();
-}
+});
 
 export async function requireRole(allowed: Role | Role[]): Promise<SessionUser> {
   const roles = Array.isArray(allowed) ? allowed : [allowed];

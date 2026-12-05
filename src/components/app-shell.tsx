@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
@@ -10,6 +11,7 @@ import {
   FileCheck2,
   FilePlus2,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Pill,
   Search,
@@ -32,6 +34,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +88,66 @@ function formatClientType(ct: SessionUser["client_type"]): string {
   return "Partner";
 }
 
+function NavLinkPendingIndicator() {
+  const { pending } = useLinkStatus();
+  return (
+    <Loader2
+      aria-hidden
+      className={`ml-auto h-3.5 w-3.5 shrink-0 animate-spin text-primary transition-opacity duration-150 ${
+        pending ? "opacity-100" : "opacity-0"
+      }`}
+    />
+  );
+}
+
+function AppSidebarNav({
+  navItems,
+  pathname,
+  effectivePath,
+  onNavigate,
+}: {
+  navItems: NavItem[];
+  pathname: string;
+  effectivePath: string;
+  onNavigate: (href: string) => void;
+}) {
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  return (
+    <SidebarMenu className="gap-1">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const isRoot = item.href === "/admin" || item.href === "/client";
+        const active = isRoot
+          ? effectivePath === item.href
+          : effectivePath === item.href ||
+            effectivePath.startsWith(`${item.href}/`);
+        return (
+          <SidebarMenuItem key={item.href}>
+            <SidebarMenuButton
+              isActive={active}
+              render={
+                <Link
+                  href={item.href}
+                  onClick={() => {
+                    if (isMobile) setOpenMobile(false);
+                    if (item.href !== pathname) onNavigate(item.href);
+                  }}
+                />
+              }
+              className="h-9 rounded-lg px-3 font-medium"
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.title}</span>
+              <NavLinkPendingIndicator />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
+    </SidebarMenu>
+  );
+}
+
 export function AppShell({
   user,
   fixturesMode,
@@ -95,7 +158,22 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [navTarget, setNavTarget] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
   const navItems = user.role === "ADMIN" ? ADMIN_NAV : CLIENT_NAV;
+
+  // Clear optimistic highlight automatically once pathname updates.
+  const isNavigating =
+    navTarget !== null &&
+    navTarget.from === pathname &&
+    navTarget.to !== pathname;
+  const effectivePath = isNavigating ? navTarget.to : pathname;
+
+  function handleNavigate(href: string) {
+    setNavTarget({ from: pathname, to: href });
+  }
 
   return (
     <SidebarProvider>
@@ -103,6 +181,10 @@ export function AppShell({
         <SidebarHeader className="px-4 py-4">
           <Link
             href={user.role === "ADMIN" ? "/admin" : "/client"}
+            onClick={() => {
+              const homeHref = user.role === "ADMIN" ? "/admin" : "/client";
+              if (homeHref !== pathname) handleNavigate(homeHref);
+            }}
             className="flex items-center gap-2.5"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
@@ -127,29 +209,12 @@ export function AppShell({
               {user.role === "ADMIN" ? "Administration" : "Partner Portal"}
             </SidebarGroupLabel>
             <SidebarGroupContent className="mt-1">
-              <SidebarMenu className="gap-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isRoot =
-                    item.href === "/admin" || item.href === "/client";
-                  const active = isRoot
-                    ? pathname === item.href
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        isActive={active}
-                        render={<Link href={item.href} />}
-                        className="h-9 rounded-lg px-3 font-medium"
-                      >
-                        <Icon className="h-4 w-4" />
-                        <span>{item.title}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
+              <AppSidebarNav
+                navItems={navItems}
+                pathname={pathname}
+                effectivePath={effectivePath}
+                onNavigate={handleNavigate}
+              />
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -169,6 +234,14 @@ export function AppShell({
 
       <SidebarInset className="flex min-h-screen flex-col bg-background">
         <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/95 px-6 backdrop-blur-xs">
+          {isNavigating && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-primary/15"
+            >
+              <div className="remed-nav-progress-bar h-full w-1/2 bg-primary" />
+            </div>
+          )}
           <div className="flex flex-1 items-center gap-3">
             <SidebarTrigger className="-ml-1" />
             <div className="relative hidden w-full max-w-sm md:block">

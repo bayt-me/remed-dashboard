@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bar,
@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Filter, RotateCcw } from "lucide-react";
+import { Filter, Loader2, RotateCcw } from "lucide-react";
 import type { MiningData } from "@/lib/data/schemas";
 import {
   PrivacySuppressionAlert,
@@ -168,6 +168,7 @@ export function MiningDashboard({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [isPending, startTransition] = useTransition();
 
   const [dateFrom, setDateFrom] = useState(data.date_from);
   const [dateTo, setDateTo] = useState(data.date_to);
@@ -180,13 +181,18 @@ export function MiningDashboard({
     if (dateTo) sp.set("to", dateTo);
     if (regions.length > 0) sp.set("regions", regions.join(","));
     if (medicines.length > 0) sp.set("medicines", medicines.join(","));
-    router.push(`${pathname}?${sp.toString()}`);
+    const query = sp.toString();
+    startTransition(() => {
+      router.push(query ? `${pathname}?${query}` : pathname);
+    });
   }
 
   function resetFilters() {
     setRegions([]);
     setMedicines([]);
-    router.push(pathname);
+    startTransition(() => {
+      router.push(pathname);
+    });
   }
 
   const dosageConfig: ChartConfig = Object.fromEntries(
@@ -271,16 +277,22 @@ export function MiningDashboard({
             <Button
               type="button"
               size="sm"
+              disabled={isPending}
               onClick={applyFilters}
               className="h-9 gap-1.5 rounded-lg"
             >
-              <Filter className="h-3.5 w-3.5" />
+              {isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Filter className="h-3.5 w-3.5" />
+              )}
               Apply
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              disabled={isPending}
               onClick={resetFilters}
               className="h-9 gap-1.5 rounded-lg"
             >

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import {
   createSupabaseServerClient,
   isFixturesMode,
@@ -68,14 +69,14 @@ async function callRpc<T>(
   return data as T;
 }
 
-export async function fetchMe(): Promise<SessionUser | null> {
+export const fetchMe = cache(async (): Promise<SessionUser | null> => {
   if (isFixturesMode()) {
     return getFixtureUser();
   }
   const raw = await callRpc<unknown>("dash_me");
   if (!raw) return null;
   return SessionUserSchema.parse(raw);
-}
+});
 
 export async function fetchOverview(): Promise<OverviewData> {
   if (isFixturesMode()) {

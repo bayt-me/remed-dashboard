@@ -5,8 +5,10 @@ import { AdminRequestsClient } from "./requests-client";
 export const dynamic = "force-dynamic";
 
 export default async function AdminRequestsPage() {
-  await requireRole("ADMIN");
-  const requests = await fetchAdminRequests();
+  const [, requests] = await Promise.all([
+    requireRole("ADMIN"),
+    fetchAdminRequests(),
+  ]);
 
   return (
     <div className="space-y-6">
