@@ -20,13 +20,13 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
 | --- | --- | --- |
 | `SUPABASE_DB_URL` | Supabase Dashboard → **Connect → Session pooler** (port `5432`, IPv4-compatible URI `postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:5432/postgres`). **Do not use the direct IPv6 host**, as GitHub-hosted runners are IPv4-only. | `ops.yml` (`run-pipeline`) |
 | `SUPABASE_URL` | Supabase Dashboard → **Settings → API → Project URL** | `ops.yml` (`smoke-test`) |
-| `SUPABASE_ANON_KEY` | Supabase Dashboard → **Settings → API → `anon` public key** | `ops.yml` (`smoke-test`) |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase Dashboard → **Settings → API Keys → Publishable key** | `ops.yml` (`smoke-test`) |
 | `SMOKE_EMAIL` | Email of an active dashboard user (e.g., the bootstrapped admin) | `ops.yml` (`smoke-test`) |
 | `SMOKE_PASSWORD` | Password for `SMOKE_EMAIL` | `ops.yml` (`smoke-test`) |
 
 ### Render Deployment & Environment Variables
 - Production hosting is configured via [`render.yaml`](../render.yaml) (Node web service `remed-dashboard`, `plan: free`, `buildCommand: npm ci && npm run build`, `startCommand: npm run start`).
-- Runtime application env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) must be configured in **Render → Service → Environment** (or during Blueprint creation), **not** GitHub Secrets.
+- Runtime application env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) must be configured in **Render → Service → Environment** (or during Blueprint creation), **not** GitHub Secrets.
 
 ---
 
@@ -44,7 +44,7 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
 
 1. **Apply SQL manually** in Supabase SQL Editor (`001` → `002` → `003` → `004_demo_seed.sql`, see [`supabase/README.md`](../supabase/README.md)).
 2. **Bootstrap the first admin (run locally, never in public CI):**
-   - Ensure `.env.local` contains `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+   - Ensure `.env.local` contains `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
    - On macOS, Linux, or Windows (PowerShell/Terminal), run:
      ```bash
      node --env-file=.env.local scripts/bootstrap-admin.mjs <admin-email> [password] ["Full Name"]
@@ -55,7 +55,7 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
    - Run **Actions → Remote Operations → `smoke-test`**.
 4. **Deploy to Render:**
    - Connect the public GitHub repository (`bayt-me/remed-dashboard`) in the **Render Dashboard** using **New → Blueprint** (which reads `render.yaml`) or **New → Web Service** (Node runtime, build `npm ci && npm run build`, start `npm run start`).
-   - In **Render → Environment**, set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+   - In **Render → Environment**, set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`.
    - Trigger the initial deploy (subsequent pushes to `main` auto-deploy via Render's Git integration).
 
 ---

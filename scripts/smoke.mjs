@@ -2,12 +2,15 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl =
   process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey =
-  process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const publishableKey =
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !anonKey) {
+if (!supabaseUrl || !publishableKey) {
   console.error(
-    "Missing SUPABASE_URL/NEXT_PUBLIC_SUPABASE_URL or SUPABASE_ANON_KEY/NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    "Missing SUPABASE_URL/NEXT_PUBLIC_SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
   );
   process.exit(1);
 }
@@ -23,7 +26,7 @@ if (!email || !password) {
   process.exit(1);
 }
 
-const supabase = createClient(supabaseUrl, anonKey, {
+const supabase = createClient(supabaseUrl, publishableKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
@@ -53,6 +56,20 @@ async function main() {
   if (miErr || !mining) {
     console.error("dash_mining failed:", miErr?.message || "Empty response");
     process.exit(1);
+  }
+
+  if (process.env.GITHUB_ACTIONS === "true") {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          checks: ["dash_me", "dash_overview", "dash_mining"],
+        },
+        null,
+        2
+      )
+    );
+    return;
   }
 
   console.log(

@@ -1,14 +1,14 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl =
   process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const secretKey =
+  process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!supabaseUrl || !serviceRoleKey) {
+if (!supabaseUrl || !secretKey) {
   console.error(
-    "Missing SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) or SUPABASE_SERVICE_ROLE_KEY."
+    "Missing SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) or SUPABASE_SECRET_KEY."
   );
   process.exit(1);
 }
@@ -33,11 +33,7 @@ const generatedPassword = !rawPassword;
 const password =
   rawPassword || crypto.randomBytes(12).toString("base64url");
 
-if (process.env.GITHUB_ACTIONS === "true") {
-  console.log(`::add-mask::${password}`);
-}
-
-const admin = createClient(supabaseUrl, serviceRoleKey, {
+const admin = createClient(supabaseUrl, secretKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
@@ -106,22 +102,7 @@ async function main() {
     })
   );
 
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    const summary = [
-      "### REMED Admin Bootstrapped",
-      "",
-      `- **Email:** \`${email}\``,
-      `- **Name:** ${fullName}`,
-      `- **Role:** \`ADMIN\``,
-      generatedPassword
-        ? `- **Temporary Password:** \`${password}\``
-        : "- **Password:** (provided via input/env)",
-      "",
-      "> **Security Warning:** Change this temporary password immediately after your first login. Anyone with GitHub Actions read access on this repository can view this job summary.",
-      "",
-    ].join("\n");
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
-  } else if (generatedPassword) {
+  if (generatedPassword) {
     console.log(`Generated temporary password (save once): ${password}`);
   }
 }

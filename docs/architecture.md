@@ -96,7 +96,7 @@ The dashboard integrates with the existing REMED Supabase project while maintain
 The codebase contains a built-in fallback switch (`DATA_MODE`):
 
 - **Live Mode (`DATA_MODE=live` or unset):**
-  - Connects to Supabase using `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+  - Connects to Supabase using `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`.
   - Executes stored procedures (`dash_me`, `dash_overview`, `dash_mining`, etc.).
   - Used in production and live staging.
 
@@ -112,5 +112,5 @@ The codebase contains a built-in fallback switch (`DATA_MODE`):
 
 - **$k$-Anonymity ($k \ge 5$):** Aggregations with fewer than 5 unique patients are suppressed at the SQL RPC level and visually indicated in the UI as suppressed groups.
 - **Zero Disease Cohort Exposure:** The data model only exposes medication utilization, dosage forms, adherence ratios, and missed dose timing—never personal diagnostics or condition cohorts.
-- **Server-Only Secrets:** `SUPABASE_SERVICE_ROLE_KEY` is restricted to server code via `import "server-only"` in `src/lib/supabase/admin.ts`, preventing accidental leakage to the browser client.
+- **Server-Only Secrets:** `SUPABASE_SECRET_KEY` is restricted to server code via `import "server-only"` in `src/lib/supabase/admin.ts`, preventing accidental leakage to the browser client.
 - **Invite-Only Enrollment:** Direct public signup is disabled; users can only register through validated 7-day tokens created by administrators.
