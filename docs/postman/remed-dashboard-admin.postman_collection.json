@@ -101,8 +101,9 @@
               "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
               "const json = pm.response.json();",
               "pm.test('Returns requests array', () => pm.expect(json.requests).to.be.an('array'));",
-              "if (json.requests.length > 0 && !pm.collectionVariables.get('requestId')) {",
-              "  pm.collectionVariables.set('requestId', json.requests[0].id);",
+              "if (json.requests.length > 0) {",
+              "  const exportable = json.requests.find(r => r.status === 'APPROVED' || r.status === 'FULFILLED');",
+              "  if (exportable) pm.collectionVariables.set('requestId', exportable.id);",
               "}"
             ]
           }

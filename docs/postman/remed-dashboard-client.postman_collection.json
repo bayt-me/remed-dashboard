@@ -9,7 +9,8 @@
     { "key": "email", "value": "", "type": "string" },
     { "key": "password", "value": "", "type": "string" },
     { "key": "accessToken", "value": "", "type": "string" },
-    { "key": "requestId", "value": "", "type": "string" }
+    { "key": "requestId", "value": "", "type": "string" },
+    { "key": "createdRequestId", "value": "", "type": "string" }
   ],
   "item": [
     {
@@ -101,8 +102,9 @@
               "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
               "const json = pm.response.json();",
               "pm.test('Returns requests array', () => pm.expect(json.requests).to.be.an('array'));",
-              "if (json.requests.length > 0 && !pm.collectionVariables.get('requestId')) {",
-              "  pm.collectionVariables.set('requestId', json.requests[0].id);",
+              "if (json.requests.length > 0) {",
+              "  const exportable = json.requests.find(r => r.status === 'APPROVED' || r.status === 'FULFILLED');",
+              "  if (exportable) pm.collectionVariables.set('requestId', exportable.id);",
               "}"
             ]
           }
@@ -145,7 +147,7 @@
               "  pm.expect(json.id).to.be.a('string');",
               "  pm.expect(json.status).to.eql('PENDING');",
               "});",
-              "if (json.id) pm.collectionVariables.set('requestId', json.id);"
+              "if (json.id) pm.collectionVariables.set('createdRequestId', json.id);"
             ]
           }
         }
