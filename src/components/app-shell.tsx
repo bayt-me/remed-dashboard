@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
@@ -11,7 +11,6 @@ import {
   FileCheck2,
   FilePlus2,
   LayoutDashboard,
-  Loader2,
   LogOut,
   Pill,
   Search,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import type { SessionUser } from "@/lib/data/schemas";
 import { signOutAction } from "@/lib/actions/auth";
+import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import {
   Sidebar,
   SidebarContent,
@@ -88,18 +88,6 @@ function formatClientType(ct: SessionUser["client_type"]): string {
   return "Partner";
 }
 
-function NavLinkPendingIndicator() {
-  const { pending } = useLinkStatus();
-  return (
-    <Loader2
-      aria-hidden
-      className={`ml-auto h-3.5 w-3.5 shrink-0 animate-spin text-primary transition-opacity duration-150 ${
-        pending ? "opacity-100" : "opacity-0"
-      }`}
-    />
-  );
-}
-
 function AppSidebarNav({
   navItems,
   pathname,
@@ -139,7 +127,6 @@ function AppSidebarNav({
             >
               <Icon className="h-4 w-4" />
               <span>{item.title}</span>
-              <NavLinkPendingIndicator />
             </SidebarMenuButton>
           </SidebarMenuItem>
         );
@@ -338,7 +325,9 @@ export function AppShell({
         </header>
 
         <main className="flex-1 px-6 py-6">
-          <div className="mx-auto w-full max-w-7xl space-y-6">{children}</div>
+          <div className="mx-auto w-full max-w-7xl space-y-6">
+            {isNavigating ? <DashboardSkeleton /> : children}
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
