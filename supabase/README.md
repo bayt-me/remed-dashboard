@@ -1,6 +1,6 @@
 # REMED Dashboard — Supabase SQL Setup
 
-These SQL files run against the **same Supabase project** used by the REMED mobile app (`D:\remed-app`). They only create two new schemas (`dashboard` and `analytics`) plus `public.dash_*` RPC functions. **No existing mobile `public.*` tables or triggers are altered.**
+These SQL files run against the **same Supabase project** used by the REMED mobile app. They only create two new schemas (`dashboard` and `analytics`) plus `public.dash_*` RPC functions. **No existing mobile `public.*` tables or triggers are altered.**
 
 ## Paste Order (Supabase SQL Editor)
 

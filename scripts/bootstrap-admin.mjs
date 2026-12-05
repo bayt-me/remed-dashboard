@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl =
@@ -32,10 +31,6 @@ if (!email || !email.includes("@")) {
 const generatedPassword = !rawPassword;
 const password =
   rawPassword || crypto.randomBytes(12).toString("base64url");
-
-if (process.env.GITHUB_ACTIONS === "true") {
-  console.log(`::add-mask::${password}`);
-}
 
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -106,22 +101,7 @@ async function main() {
     })
   );
 
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    const summary = [
-      "### REMED Admin Bootstrapped",
-      "",
-      `- **Email:** \`${email}\``,
-      `- **Name:** ${fullName}`,
-      `- **Role:** \`ADMIN\``,
-      generatedPassword
-        ? `- **Temporary Password:** \`${password}\``
-        : "- **Password:** (provided via input/env)",
-      "",
-      "> **Security Warning:** Change this temporary password immediately after your first login. Anyone with GitHub Actions read access on this repository can view this job summary.",
-      "",
-    ].join("\n");
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
-  } else if (generatedPassword) {
+  if (generatedPassword) {
     console.log(`Generated temporary password (save once): ${password}`);
   }
 }

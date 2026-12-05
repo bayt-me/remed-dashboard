@@ -5,7 +5,7 @@ This repository (`bayt-me/remed-dashboard`) includes three GitHub Actions workfl
 | Workflow | File | Trigger | Purpose |
 | --- | --- | --- | --- |
 | **CI** | `.github/workflows/ci.yml` | PRs & pushes to `main` | Runs `lint`, `typecheck`, and `build` in `DATA_MODE=fixtures` (no secrets required) |
-| **Remote Operations** | `.github/workflows/ops.yml` | Manual (`workflow_dispatch`) | Runs `run-pipeline`, `bootstrap-admin`, or `smoke-test` against production Supabase |
+| **Remote Operations** | `.github/workflows/ops.yml` | Manual (`workflow_dispatch`) | Runs `run-pipeline` or `smoke-test` against production Supabase |
 | **Deploy to Vercel** | `.github/workflows/deploy-vercel.yml` | Pushes to `main` or manual | Pulls Vercel env, builds prebuilt artifacts, and deploys production |
 
 > **Database migrations:** `supabase/migrations/` is intentionally gitignored. Apply the SQL migrations (`001`–`004`) manually in the **Supabase Dashboard → SQL Editor** following [`supabase/README.md`](../supabase/README.md).
@@ -19,9 +19,8 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
 | Secret | Where to get it | Used by |
 | --- | --- | --- |
 | `SUPABASE_DB_URL` | Supabase Dashboard → **Connect → Session pooler** (port `5432`, IPv4-compatible URI `postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:5432/postgres`). **Do not use the direct IPv6 host**, as GitHub-hosted runners are IPv4-only. | `ops.yml` (`run-pipeline`) |
-| `SUPABASE_URL` | Supabase Dashboard → **Settings → API → Project URL** | `ops.yml` (`bootstrap-admin`, `smoke-test`) |
+| `SUPABASE_URL` | Supabase Dashboard → **Settings → API → Project URL** | `ops.yml` (`smoke-test`) |
 | `SUPABASE_ANON_KEY` | Supabase Dashboard → **Settings → API → `anon` public key** | `ops.yml` (`smoke-test`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Dashboard → **Settings → API → `service_role` secret** | `ops.yml` (`bootstrap-admin`) |
 | `SMOKE_EMAIL` | Email of an active dashboard user (e.g., the bootstrapped admin) | `ops.yml` (`smoke-test`) |
 | `SMOKE_PASSWORD` | Password for `SMOKE_EMAIL` | `ops.yml` (`smoke-test`) |
 | `VERCEL_TOKEN` | Vercel Account → **Settings → Tokens** | `deploy-vercel.yml` |
@@ -47,12 +46,13 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
 ## 3. First-Time Setup Order
 
 1. **Apply SQL manually** in Supabase SQL Editor (`001` → `002` → `003` → `004_demo_seed.sql`, see [`supabase/README.md`](../supabase/README.md)).
-2. **Bootstrap the first admin:**
-   - GitHub → **Actions → Remote Operations → Run workflow**
-   - `action`: `bootstrap-admin`
-   - `admin_email`: your admin email
-   - `admin_name`: your display name
-   - Open the completed workflow run's **Summary** tab to copy the one-time temporary password (change it immediately after signing in).
+2. **Bootstrap the first admin (run locally, never in public CI):**
+   - Ensure `.env.local` contains `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+   - On macOS, Linux, or Windows (PowerShell/Terminal), run:
+     ```bash
+     node --env-file=.env.local scripts/bootstrap-admin.mjs <admin-email> [password] ["Full Name"]
+     ```
+   - Save the generated temporary password printed to your terminal and change it after signing in.
 3. **Verify live RPCs:**
    - Add `SMOKE_EMAIL` and `SMOKE_PASSWORD` to GitHub Secrets.
    - Run **Actions → Remote Operations → `smoke-test`**.
@@ -63,6 +63,5 @@ In GitHub, open **Settings → Secrets and variables → Actions** and add the f
 
 ## 4. Day-to-Day Remote Actions
 
-- **Refresh Data Trust Pipeline (`run-pipeline`):** Actions → **Remote Operations** → `action: run-pipeline`. Executes `SELECT analytics.refresh_from_app();` via `psql` and prints the latest stage counts to the workflow summary.
-- **Bootstrap / Reset an Admin (`bootstrap-admin`):** Actions → **Remote Operations** → `action: bootstrap-admin` with `admin_email` and `admin_name`.
-- **Run Live Smoke Test (`smoke-test`):** Actions → **Remote Operations** → `action: smoke-test`. Verifies `dash_me`, `dash_overview`, and `dash_mining` return healthy k-anonymous aggregates.
+- **Refresh Data Trust Pipeline (`run-pipeline`):** Actions → **Remote Operations** → `action: run-pipeline`. Executes `SELECT analytics.refresh_from_app();` via `psql` and records completion status in the workflow summary.
+- **Run Live Smoke Test (`smoke-test`):** Actions → **Remote Operations** → `action: smoke-test`. Verifies `dash_me`, `dash_overview`, and `dash_mining` succeed (redacting live counts/scores when running in GitHub Actions).
