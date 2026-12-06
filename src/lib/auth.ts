@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { fetchMe } from "@/lib/data";
 import type { Role, SessionUser } from "@/lib/data/schemas";
+import { getDashboardHome } from "@/lib/routing";
 import {
   createSupabaseServerClient,
   getBearerToken,
@@ -36,7 +37,7 @@ export async function requireRole(allowed: Role | Role[]): Promise<SessionUser> 
   }
 
   if (!roles.includes(user.role)) {
-    redirect("/");
+    redirect(getDashboardHome(user.role));
   }
 
   return user;
