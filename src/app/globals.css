@@ -50,6 +50,23 @@
   --color-info-container: var(--info-container);
   --color-primary-container: var(--primary-container);
   --color-on-primary-container: var(--on-primary-container);
+  --color-canvas: var(--remed-canvas);
+  --color-surface: var(--remed-surface);
+  --color-surface-variant: var(--remed-surface-variant);
+  --color-hairline: var(--remed-hairline);
+  --color-outline: var(--remed-outline);
+  --color-ink: var(--remed-ink);
+  --color-ink-muted: var(--remed-ink-muted);
+  --color-hint: var(--remed-hint);
+  --color-mint: var(--remed-mint);
+  --color-indigo: var(--remed-indigo);
+  --color-indigo-container: var(--remed-indigo-container);
+  --color-coral: var(--remed-coral);
+  --color-coral-container: var(--remed-coral-container);
+  --color-sky: var(--remed-sky);
+  --color-sky-container: var(--remed-sky-container);
+  --color-emerald: var(--remed-emerald);
+  --color-emerald-container: var(--remed-emerald-container);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -118,6 +135,67 @@
   --sidebar-accent-foreground: #003549;
   --sidebar-border: #E2E8F0;
   --sidebar-ring: #00668B;
+
+  /* Landing editorial clinical tokens (aligned with remed-web) */
+  --remed-primary: #00668b;
+  --remed-primary-container: #d8f0fa;
+  --remed-on-primary-container: #003549;
+  --remed-mint: #6ee7b7;
+  --remed-canvas: #f5f8fa;
+  --remed-surface: #ffffff;
+  --remed-surface-variant: #edf3f7;
+  --remed-hairline: #dfe8ee;
+  --remed-outline: #c3d1da;
+  --remed-ink: #0b1726;
+  --remed-ink-muted: #45576b;
+  --remed-hint: #8b9dad;
+  --remed-success: #15803d;
+  --remed-success-container: #dcfce7;
+  --remed-warning: #b45309;
+  --remed-warning-container: #fef3c7;
+  --remed-danger: #b91c1c;
+  --remed-danger-container: #fee2e2;
+  --remed-info: #0369a1;
+  --remed-info-container: #e0f2fe;
+  --remed-indigo: #4338ca;
+  --remed-indigo-container: #e0e7ff;
+  --remed-coral: #c2410c;
+  --remed-coral-container: #ffedd5;
+  --remed-sky: #0369a1;
+  --remed-sky-container: #e0f2fe;
+  --remed-emerald: #15803d;
+  --remed-emerald-container: #dcfce7;
+  --remed-hero-wash: #e7f4f9;
+  --remed-hero-gradient: linear-gradient(
+    135deg,
+    #004a69 0%,
+    #00668b 52%,
+    #0883a6 100%
+  );
+  --remed-hero-mesh:
+    radial-gradient(
+      ellipse 70% 80% at 88% 4%,
+      color-mix(in srgb, var(--remed-primary) 18%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 56% 64% at 4% 20%,
+      color-mix(in srgb, var(--remed-mint) 16%, transparent),
+      transparent 60%
+    );
+  --remed-shadow-card:
+    0 1px 2px rgba(11, 23, 38, 0.04), 0 14px 34px -12px rgba(11, 23, 38, 0.12);
+  --remed-shadow-card-hover:
+    0 4px 10px rgba(11, 23, 38, 0.05), 0 32px 64px -20px rgba(11, 23, 38, 0.22);
+  --remed-shadow-dock:
+    0 2px 6px rgba(11, 23, 38, 0.04), 0 24px 56px -18px rgba(11, 23, 38, 0.18);
+  --remed-shadow-phone:
+    0 50px 100px -30px rgba(0, 53, 73, 0.42),
+    0 24px 50px -20px rgba(0, 53, 73, 0.22);
+  --remed-shadow-button:
+    0 10px 24px -10px rgba(0, 102, 139, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --remed-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {

@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { fetchMe } from "@/lib/data";
+import { getDashboardHome } from "@/lib/routing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   createSupabaseServerClient,
@@ -18,7 +20,8 @@ export async function loginAction(input: {
   password: string;
 }): Promise<{ error?: string }> {
   if (isFixturesMode()) {
-    redirect("/");
+    const me = await fetchMe();
+    redirect(getDashboardHome(me?.role));
   }
 
   const parsed = LoginSchema.safeParse(input);
@@ -86,7 +89,8 @@ export async function redeemInviteSignupAction(input: {
   confirmPassword: string;
 }): Promise<{ error?: string }> {
   if (isFixturesMode()) {
-    redirect("/");
+    const me = await fetchMe();
+    redirect(getDashboardHome(me?.role));
   }
 
   const parsed = SignupSchema.safeParse(input);

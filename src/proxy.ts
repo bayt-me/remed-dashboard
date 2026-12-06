@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-
-const PUBLIC_PATHS = ["/login", "/signup"];
+import { isPublicPathname } from "@/lib/routing";
 
 export async function proxy(request: NextRequest) {
   if (process.env.DATA_MODE === "fixtures") {
@@ -49,9 +48,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const isPublic = PUBLIC_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`)
-  );
+  const isPublic = isPublicPathname(pathname);
 
   if (!user && !isPublic) {
     const loginUrl = request.nextUrl.clone();

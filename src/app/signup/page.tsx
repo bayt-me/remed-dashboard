@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Activity, AlertCircle, Building2, ShieldCheck } from "lucide-react";
+import { Activity, AlertCircle, ArrowLeft, Building2, ShieldCheck } from "lucide-react";
 import { checkInviteRpc } from "@/lib/data";
+import { isFixturesMode } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,11 +21,42 @@ export default async function SignupPage({
   searchParams: Promise<{ token?: string }>;
 }) {
   const { token = "" } = await searchParams;
-  const invite = await checkInviteRpc(token);
+  const hasSupabaseEnv = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  );
+
+  let invite: Awaited<ReturnType<typeof checkInviteRpc>> = {
+    valid: false,
+    reason:
+      "Invitation verification is unavailable until authentication environment variables are configured.",
+  };
+
+  if (isFixturesMode() || hasSupabaseEnv) {
+    try {
+      invite = await checkInviteRpc(token);
+    } catch {
+      invite = {
+        valid: false,
+        reason: "Unable to verify invitation right now. Please try again later.",
+      };
+    }
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="w-full max-w-md space-y-6">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to overview
+          </Link>
+        </div>
+
         <div className="flex items-center justify-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Activity className="h-5 w-5" />
